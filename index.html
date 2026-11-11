@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Planning Urgences</title>
+  <meta name="description" content="Planning des internes des Urgences — semestre d'hiver">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Planning Urg.">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2300747a'/%3E%3Crect x='13' y='6' width='6' height='20' rx='1.5' fill='white'/%3E%3Crect x='6' y='13' width='20' height='6' rx='1.5' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="brand">
+    <div class="wrap brand-in">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><rect x="12.5" y="5" width="7" height="22" rx="2"/><rect x="5" y="12.5" width="22" height="7" rx="2"/></svg>
+      </span>
+      <div>
+        <h1>Planning des internes</h1>
+        <p class="sub">Urgences · Semestre d'hiver 2026–27</p>
+      </div>
+    </div>
+    <svg class="ecg" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 26 H420 l14 0 8-18 10 30 8-12 H640 q10-10 20 0 H860 l8-20 10 32 8-12 H1200"/>
+    </svg>
+  </header>
+  <nav class="tabsbar">
+    <div class="wrap tabs" role="tablist">
+      <button role="tab" data-view="perso" aria-selected="true">Mon planning</button>
+      <button role="tab" data-view="equipe">Équipe</button>
+    </div>
+  </nav>
+
+  <div class="wrap"><p class="offline" id="offline" hidden>Hors ligne : affichage du dernier planning enregistré sur ce téléphone.</p></div>
+
+  <main class="wrap" id="app">
+    <p class="status" id="status">Chargement du planning…</p>
+  </main>
+
+  <footer class="wrap foot">
+    <p id="source"></p>
+    <label class="linkish">
+      <input type="file" id="file" accept=".xlsx" hidden>
+      Tester un autre fichier Excel
+    </label>
+    <span class="hint">(visible uniquement sur cet appareil)</span>
+    <p class="install">Astuce : ajoute la page à l'écran d'accueil (iPhone : Partager → « Sur l'écran d'accueil » ; Android : menu ⋮ → « Installer l'application »). Elle reste consultable sans réseau.</p>
+  </footer>
+
+  <script src="vendor/exceljs.min.js"></script>
+  <script src="parser.js"></script>
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    }
+  </script>
+</body>
+</html>
