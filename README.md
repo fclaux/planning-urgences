@@ -25,7 +25,7 @@ Liens directs utiles :
 
 ## Mettre à jour le planning
 
-Modifie directement le Google Sheet : <https://docs.google.com/spreadsheets/d/1lOqGkYUcEz__S4lN_yYr6M7-RDnqdXuEUVMjvkAeVBg>
+Modifie directement le Google Sheet
 
 Les téléphones récupèrent la nouvelle version à la prochaine ouverture de l'appli avec du réseau. Google peut mettre environ une minute à la servir. Hors ligne, l'appli affiche la dernière version enregistrée sur le téléphone, avec sa date.
 
