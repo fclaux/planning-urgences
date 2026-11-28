@@ -1,12 +1,13 @@
 /*
  * Service worker : rend le planning consultable hors ligne.
- * - Page, scripts et planning.xlsx : réseau d'abord (pour avoir la dernière version),
+ * - Page et scripts : réseau d'abord (pour avoir la dernière version),
  *   copie enregistrée en secours quand il n'y a pas de réseau.
  * - Bibliothèque, police et icônes (fixes) : copie enregistrée d'abord.
  */
-const CACHE = 'planning-urgences-v1';
+const CACHE = 'planning-urgences-v2';
+const DATA_CACHE = 'planning-donnees'; // copie du Google Sheet, gérée par app.js
 const FILES = [
-  './', 'index.html', 'style.css', 'parser.js', 'app.js', 'planning.xlsx', 'manifest.webmanifest',
+  './', 'index.html', 'style.css', 'parser.js', 'app.js', 'manifest.webmanifest',
   'vendor/exceljs.min.js', 'fonts/figtree-latin.woff2', 'fonts/figtree-latin-ext.woff2',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
 ];
@@ -19,7 +20,7 @@ self.addEventListener('install', (ev) => {
 
 self.addEventListener('activate', (ev) => {
   ev.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k !== CACHE) await caches.delete(k);
+    for (const k of await caches.keys()) if (k !== CACHE && k !== DATA_CACHE) await caches.delete(k);
     await self.clients.claim();
   })());
 });

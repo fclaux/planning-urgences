@@ -2,7 +2,7 @@
 
 Site statique : chaque interne choisit son nom et voit son planning (novembre → avril), la vue équipe du jour, et peut exporter son planning vers son agenda (.ics).
 
-Le site lit directement `planning.xlsx` dans le navigateur, il n'y a rien à compiler.
+Le site lit directement le **Google Sheet du planning** dans le navigateur : toute modification du Sheet apparaît dans l'appli, sans rien republier sur GitHub. Il n'y a rien à compiler.
 
 ## Mise en ligne sur GitHub Pages (5 minutes, sans rien installer)
 
@@ -19,17 +19,24 @@ Liens directs utiles :
 
 ## Hors ligne / installation sur le téléphone
 
-- Une fois la page ouverte avec du réseau, elle reste consultable **sans connexion** : le planning, la police et la bibliothèque Excel sont enregistrés sur le téléphone. Un bandeau jaune s'affiche quand on est hors ligne.
+- Une fois la page ouverte avec du réseau, elle reste consultable **sans connexion** : la dernière version du planning, la police et la bibliothèque Excel sont enregistrées sur le téléphone. Un bandeau jaune s'affiche quand on est hors ligne.
 - Pour l'avoir comme une appli : **iPhone (Safari)** Partager → « Sur l'écran d'accueil » ; **Android (Chrome)** menu ⋮ → « Installer l'application ».
 - À chaque ouverture avec du réseau, l'appli récupère automatiquement la dernière version du planning.
 
 ## Mettre à jour le planning
 
-1. Exporte le nouveau planning en `.xlsx`, avec la même structure : un onglet par mois, une ligne de dates, puis une ligne par interne, et les mêmes couleurs.
-2. Renomme le fichier en **`planning.xlsx`**.
-3. Sur GitHub : **Add file → Upload files**, dépose le fichier (il remplace l'ancien), puis **Commit changes**.
+Modifie directement le Google Sheet : <https://docs.google.com/spreadsheets/d/1lOqGkYUcEz__S4lN_yYr6M7-RDnqdXuEUVMjvkAeVBg>
 
-Le site est à jour en 1 à 2 minutes, et les téléphones récupèrent le nouveau planning à la prochaine ouverture avec du réseau. Avant de publier, tu peux vérifier un fichier avec le lien « Tester un autre fichier Excel » en bas de page : l'aperçu ne s'affiche que sur ton appareil.
+Les téléphones récupèrent la nouvelle version à la prochaine ouverture de l'appli avec du réseau. Google peut mettre environ une minute à la servir. Hors ligne, l'appli affiche la dernière version enregistrée sur le téléphone, avec sa date.
+
+À respecter pour que l'appli lise bien le Sheet :
+- le Sheet doit rester partagé en **« Tous les utilisateurs disposant du lien : lecteur »**. S'il devient privé, l'appli affiche une erreur, ou la dernière copie enregistrée ;
+- même structure : un onglet par mois, une ligne de dates, puis une ligne par interne avec le nom en colonne A ;
+- les couleurs doivent être des **couleurs de remplissage** des cases. Les couleurs de *mise en forme conditionnelle* ne sont pas lues, mais les codes texte (« Long », « Ambu », « Congé »…) marchent toujours.
+
+⚠️ Toute personne qui peut **modifier** le Sheet change le planning affiché par l'appli, immédiatement. L'adresse du Sheet est aussi visible dans le code public du site.
+
+Pour utiliser un autre Google Sheet, remplace l'identifiant `SHEET_ID` en haut de `app.js` (la partie de l'adresse entre `/d/` et `/edit`). Le lien « Tester un autre fichier Excel » en bas de page permet toujours d'afficher un fichier `.xlsx` en aperçu, seulement sur ton appareil.
 
 ## Contenu du dossier
 
@@ -37,7 +44,6 @@ Le site est à jour en 1 à 2 minutes, et les téléphones récupèrent le nouve
 |---|---|
 | `index.html`, `style.css`, `app.js` | L'application |
 | `parser.js` | Lecture de l'Excel (couleurs → types de journée) |
-| `planning.xlsx` | **Le planning** (seul fichier à remplacer) |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Mode hors ligne et installation sur le téléphone |
 | `vendor/exceljs.min.js` | Bibliothèque de lecture Excel (ExcelJS, licence MIT) |
 | `fonts/` | Police Figtree (SIL Open Font License) |
@@ -81,4 +87,4 @@ git remote add origin https://github.com/<ton-pseudo>/planning-urgences.git
 git push -u origin main
 ```
 
-Ensuite, pour publier un nouveau planning : remplace `planning.xlsx`, puis lance `git commit -am "Nouveau planning" && git push`.
+Le planning lui-même se met à jour dans le Google Sheet. Il n'y a plus de fichier à pousser.

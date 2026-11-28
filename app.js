@@ -1,6 +1,11 @@
 (function () {
   const { TYPES, parse } = window.PlanningParser;
   const DAY = 864e5;
+  // Google Sheet du planning (partagé « Tous les utilisateurs disposant du lien : lecteur »)
+  const SHEET_ID = '1lOqGkYUcEz__S4lN_yYr6M7-RDnqdXuEUVMjvkAeVBg';
+  const SHEET_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=xlsx`;
+  const DATA_CACHE = 'planning-donnees';
+  const DATA_KEY = 'planning-sheet.xlsx';
   const MOON = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M6.8 1.2A4 4 0 1 0 8.8 7.6 3.3 3.3 0 0 1 6.8 1.2Z" fill="#ffd27a"/></svg>';
   const NO_EVENT = new Set(['REPOS', 'WEEKEND']);
   const VTIMEZONE_PARIS = [
@@ -291,17 +296,63 @@
     return parse(wb);
   }
 
-  async function init() {
+  const when = (t) => new Date(t).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+
+  // Télécharge le Google Sheet (format xlsx, couleurs comprises)
+  async function fetchSheet() {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 15000);
     try {
-      const res = await fetch('planning.xlsx', { cache: 'no-cache' });
-      if (!res.ok) throw new Error(`Impossible de charger planning.xlsx (${res.status}).`);
-      const lm = res.headers.get('Last-Modified');
-      const plan = await loadBuffer(await res.arrayBuffer());
-      setPlan(plan, lm ? `Planning mis à jour le ${new Date(lm).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}.` : '');
-    } catch (e) {
-      showError(navigator.onLine ? (e.message || String(e))
-        : 'Pas de réseau et aucun planning enregistré sur cet appareil. Ouvre la page une fois avec une connexion.');
+      const res = await fetch(SHEET_URL, { cache: 'no-store', signal: ctrl.signal });
+      if (!res.ok) {
+        const e = new Error(`Google Sheets a répondu ${res.status}.`);
+        e.denied = [401, 403, 404].includes(res.status);
+        throw e;
+      }
+      return await res.arrayBuffer();
+    } finally {
+      clearTimeout(timer);
     }
+  }
+
+  async function saveCopy(buf) {
+    try {
+      const c = await caches.open(DATA_CACHE);
+      await c.put(DATA_KEY, new Response(buf, { headers: { 'X-Saved': String(Date.now()) } }));
+    } catch (e) { /* stockage indisponible : tant pis */ }
+  }
+
+  async function readCopy() {
+    try {
+      const res = await (await caches.open(DATA_CACHE)).match(DATA_KEY);
+      if (!res) return null;
+      return { buf: await res.arrayBuffer(), saved: Number(res.headers.get('X-Saved')) || null };
+    } catch (e) { return null; }
+  }
+
+  async function init() {
+    let err;
+    try {
+      const buf = await fetchSheet();
+      const plan = await loadBuffer(buf);
+      if (!plan.names.length) throw new Error('Aucun interne trouvé dans le Google Sheet.');
+      await saveCopy(buf); // seulement une version lisible remplace la copie enregistrée
+      setPlan(plan, `Planning à jour (Google Sheets), chargé le ${when(Date.now())}.`);
+      return;
+    } catch (e) {
+      err = e;
+    }
+    const copy = await readCopy();
+    if (copy) {
+      try {
+        setPlan(await loadBuffer(copy.buf),
+          `Google Sheets inaccessible : dernière version enregistrée${copy.saved ? ` le ${when(copy.saved)}` : ''}.`);
+        return;
+      } catch (e) { /* copie illisible */ }
+    }
+    if (err && err.denied) showError("Le Google Sheet du planning n'est plus accessible : il doit être partagé en « Tous les utilisateurs disposant du lien : lecteur ».");
+    else if (!navigator.onLine) showError('Pas de réseau et aucun planning enregistré sur cet appareil. Ouvre la page une fois avec une connexion.');
+    else showError('Impossible de charger le planning : ' + ((err && err.message) || err));
   }
 
   const $offline = document.getElementById('offline');
